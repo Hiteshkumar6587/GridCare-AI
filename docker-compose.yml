@@ -1,0 +1,11 @@
+services:
+  gridcare:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      GRIDCARE_DB: /data/gridcare.db
+    volumes:
+      - gridcare-data:/data
+volumes:
+  gridcare-data:
