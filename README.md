@@ -12,3 +12,7 @@ Python standard library, SQLite, browser Web Speech API and speech synthesis. Br
 
 ## Test
 `python -m unittest discover -v` tests backend rules and queue logic. Browser microphone and Docker must be tested separately. Original-code requirement: this is an AI-assisted scaffold; review hackathon policy, make substantive contributions and disclose assistance if required.
+
+
+## Gujarati voice fallback
+Gujarati prompts use a browser Gujarati voice when available; otherwise the server generates MP3 audio using gTTS. Internet access is required. gTTS uses an unofficial Google Translate service; availability is not guaranteed. Spoken prompt text (including complaint text during confirmation) is sent to that external service. Use only fictional demo complaints, not personal information. If playback fails, read the prompt or press Repeat question. The microphone cancels pending audio. Rebuild using `docker compose up -d --build`; do not remove the database volume.

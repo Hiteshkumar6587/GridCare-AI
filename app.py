@@ -1,5 +1,6 @@
 """GridCare demo: standard-library HTTP server and SQLite."""
 import json, sqlite3, os, re
+from io import BytesIO
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from contextlib import closing
@@ -41,11 +42,26 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path=='/api/state':
             with closing(connect()) as c: self.reply(state(c))
         else: super().do_GET()
+    def gu_audio(self,d):
+        text=d.get('text')
+        if not isinstance(text,str) or not text.strip() or len(text)>2000:
+            self.reply({'error':'Invalid speech text'},400); return
+        try:
+            from gtts import gTTS
+            audio=BytesIO()
+            gTTS(text=text,lang='gu',timeout=(5,10)).write_to_fp(audio)
+            b=audio.getvalue()
+        except Exception:
+            self.reply({'error':'Gujarati voice service unavailable'},503); return
+        self.send_response(200); self.send_header('Content-Type','audio/mpeg'); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_POST(self):
         try:
             n=int(self.headers.get('Content-Length',0))
             if n>20000: raise ValueError('Request too large')
             d=json.loads(self.rfile.read(n));
+            if self.path=='/api/tts':
+                if not isinstance(d,dict): raise ValueError('Invalid request')
+                self.gu_audio(d); return
             with LOCK, closing(connect()) as c, c:
                 if self.path=='/api/ticket':
                     s=str(d['description']).strip(); area=d['area']
